@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>UN Comtrade - Trade Data</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f6feb'/%3E%3Cpath d='M16 44h8V28h-8zm12 0h8V20h-8zm12 0h8V12h-8z' fill='white'/%3E%3Cpath d='M14 47h36' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
   <style>
     * {
       box-sizing: border-box;
@@ -164,7 +165,6 @@
       font-size: 12px;
     }
 
-    /* Inputs and Selects styled like Dark Theme Controls */
     input[type="text"],
     input[type="password"],
     select {
@@ -179,8 +179,163 @@
     }
 
     select[multiple] {
-      height: 100px;
-      padding: 4px;
+      display: none !important;
+    }
+
+    /* Searchable Selectors */
+    .search-select {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-select-control {
+      min-height: 42px;
+      background: #121518;
+      border: 1px solid #363d44;
+      border-radius: 7px;
+      padding: 6px 38px 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      cursor: pointer;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+
+    .search-select.open .search-select-control,
+    .search-select-control:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56,189,248,.08);
+    }
+
+    .search-select-control::after {
+      content: "⌄";
+      position: absolute;
+      right: 12px;
+      top: 10px;
+      color: #8c9ba5;
+      font-size: 16px;
+      pointer-events: none;
+    }
+
+    .search-select-placeholder {
+      color: #637280;
+      padding: 5px 4px;
+      font-size: 13px;
+    }
+
+    .selected-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #243447;
+      border: 1px solid #36516c;
+      color: #dbeafe;
+      border-radius: 5px;
+      padding: 4px 7px;
+      font-size: 12px;
+      max-width: 100%;
+    }
+
+    .selected-chip button {
+      border: 0;
+      background: transparent;
+      color: #8c9ba5;
+      cursor: pointer;
+      padding: 0;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .selected-chip button:hover { color: #fff; }
+
+    .search-select-menu {
+      display: none;
+      position: absolute;
+      z-index: 100;
+      top: calc(100% + 5px);
+      left: 0;
+      right: 0;
+      background: #1c2126;
+      border: 1px solid #363d44;
+      border-radius: 7px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+      overflow: hidden;
+    }
+
+    .search-select.open .search-select-menu { display: block; }
+
+    .search-select-search {
+      width: 100%;
+      border: 0 !important;
+      border-bottom: 1px solid #30363d !important;
+      border-radius: 0 !important;
+      padding: 10px 12px !important;
+      background: #121518 !important;
+    }
+
+    .search-select-options {
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .search-select-option {
+      padding: 9px 12px;
+      color: #d7dee7;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .search-select-option:hover { background: #26313b; }
+    .search-select-option.selected {
+      background: #20364a;
+      color: #fff;
+    }
+
+    .search-select-option .code {
+      color: #637280;
+      font-family: monospace;
+      font-size: 11px;
+    }
+
+    .search-select-empty {
+      padding: 12px;
+      color: #637280;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .field-hint {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 5px;
+    }
+
+    .field-hint small {
+      color: #637280;
+      font-size: 11px;
+    }
+
+    .select-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-top: 1px solid #30363d;
+      background: #171a1d;
+    }
+
+    .select-actions button {
+      border: 0;
+      background: transparent;
+      color: #38bdf8;
+      cursor: pointer;
+      font-size: 11px;
     }
 
     select option {
@@ -193,11 +348,6 @@
     input[type="password"]:focus,
     select:focus {
       border-color: #38bdf8;
-    }
-
-    small.hint {
-      color: #637280;
-      font-size: 11px;
     }
 
     /* Action Buttons Row */
@@ -295,7 +445,6 @@
 
 <div class="main-container">
   
-  <!-- Breadcrumb -->
   <div class="header-bar">
     <h1 class="page-title">Trade Data</h1>
     <div class="breadcrumb">
@@ -303,7 +452,6 @@
     </div>
   </div>
 
-  <!-- Notice Banner -->
   <div class="notice-banner">
     <div>
       <strong>UN Comtrade</strong> regularly updates its data as official information becomes available from statistical authorities. 
@@ -313,7 +461,6 @@
 
   <form id="comtradeForm">
 
-    <!-- API Key Section -->
     <div class="api-key-container">
       <div class="form-control">
         <label for="apiKey">Primary Subscription Key (Header) *</label>
@@ -321,11 +468,9 @@
       </div>
     </div>
 
-    <!-- Section 1: What are you looking for? -->
     <div class="section-header">What <span>are you looking for?</span></div>
     
     <div class="top-filters">
-      <!-- Type of Product -->
       <div class="filter-group-inline">
         <label>Type of Product</label>
         <div class="btn-group" id="group-typeCode">
@@ -334,15 +479,11 @@
         </div>
       </div>
 
-      <!-- Frequency Menu preenchido via JS conforme source 4 -->
       <div class="filter-group-inline">
         <label for="freqCode">Frequency</label>
-        <select id="freqCode" style="width: 150px; padding: 5px 10px;">
-          <!-- Opções inseridas dinamicamente via JSON -->
-        </select>
+        <select id="freqCode" style="width: 150px; padding: 5px 10px;"></select>
       </div>
 
-      <!-- Classifications -->
       <div class="filter-group-inline">
         <label>Classifications</label>
         <div class="btn-group" id="group-clCode">
@@ -353,48 +494,71 @@
       </div>
     </div>
 
-    <!-- Hidden Inputs for Pill Selections -->
     <input type="hidden" id="typeCode" value="C">
     <input type="hidden" id="clCode" value="HS">
 
-    <!-- Section 2: Refine your search -->
     <div class="section-header">Refine <span>your search</span></div>
     
     <div class="grid-3-col">
-      <!-- Column 1 -->
       <div class="form-control">
         <label for="cmdCode">HS (as reported) Commodity Codes <span class="icons">✏️ 📋</span></label>
-        <input type="text" id="cmdCode" placeholder="ex: TOTAL, 0901, 0902">
+        <div class="search-select" id="hsSelectWidget">
+          <div class="search-select-control" tabindex="0"></div>
+          <div class="search-select-menu">
+            <input class="search-select-search" type="text" placeholder="Cole lista (ex: 0901, 1001, 120190) e dê Enter..." autocomplete="off">
+            <div class="search-select-options"></div>
+            <div class="select-actions">
+              <button type="button" data-action="select-total">Selecionar All (TOTAL)</button>
+              <button type="button" data-action="clear">Limpar</button>
+            </div>
+          </div>
+        </div>
+        <input type="hidden" id="cmdCode" value="TOTAL">
+        <div class="field-hint"><small>Aceita múltiplos códigos SH6 separados por vírgula ou espaço.</small></div>
       </div>
 
-      <!-- Column 2 (Reporters - Select Multi) -->
       <div class="form-control">
         <label for="reporterCode">Reporters <span class="icons">✏️ 📋</span></label>
-        <select id="reporterCode" multiple>
-          <!-- Opções preenchidas dinamicamente conforme source 3 -->
-        </select>
-        <small class="hint">Segure Ctrl (ou Cmd) para selecionar múltiplos países.</small>
+        <div class="search-select" id="reporterSelectWidget">
+          <div class="search-select-control" tabindex="0"></div>
+          <div class="search-select-menu">
+            <input class="search-select-search" type="text" placeholder="Pesquisar país ou código..." autocomplete="off">
+            <div class="search-select-options"></div>
+            <div class="select-actions">
+              <button type="button" data-action="select-all">Selecionar todos</button>
+              <button type="button" data-action="clear">Limpar</button>
+            </div>
+          </div>
+        </div>
+        <select id="reporterCode" multiple aria-hidden="true"></select>
+        <div class="field-hint"><small>Pesquise e selecione múltiplos reporters.</small></div>
       </div>
 
-      <!-- Column 3 -->
       <div class="form-control">
         <label for="flowCode">Trade Flows <span class="icons">✏️ 📋</span></label>
         <input type="text" id="flowCode" placeholder="ex: M (Import), X (Export)">
       </div>
 
-      <!-- Row 2 -->
       <div class="form-control">
         <label for="period">Periods (year, month) <span class="icons">✏️ 📋</span></label>
         <input type="text" id="period" placeholder="ex: 2025, 2024 ou 202401">
       </div>
 
-      <!-- Partners - Select Multi -->
       <div class="form-control">
         <label for="partnerCode">Partners <span class="icons">✏️ 📋</span></label>
-        <select id="partnerCode" multiple>
-          <!-- Opções preenchidas dinamicamente conforme source 2 -->
-        </select>
-        <small class="hint">Segure Ctrl (ou Cmd) para selecionar múltiplos parceiros.</small>
+        <div class="search-select" id="partnerSelectWidget">
+          <div class="search-select-control" tabindex="0"></div>
+          <div class="search-select-menu">
+            <input class="search-select-search" type="text" placeholder="Pesquisar parceiro ou código..." autocomplete="off">
+            <div class="search-select-options"></div>
+            <div class="select-actions">
+              <button type="button" data-action="select-all">Selecionar todos</button>
+              <button type="button" data-action="clear">Limpar</button>
+            </div>
+          </div>
+        </div>
+        <select id="partnerCode" multiple aria-hidden="true"></select>
+        <div class="field-hint"><small>Pesquise e selecione múltiplos parceiros.</small></div>
       </div>
 
       <div class="form-control">
@@ -402,17 +566,12 @@
         <input type="text" id="motCode" placeholder="ex: 0 (TOTAL), 10 (Air)">
       </div>
 
-      <!-- Row 3 -->
-      <div class="form-control" style="grid-column: span 1;">
-        <!-- Espaço em branco para alinhamento da grade -->
-      </div>
+      <div class="form-control" style="grid-column: span 1;"></div>
 
-      <!-- 2nd Partner - Select Single -->
       <div class="form-control">
         <label for="partner2Code">2nd Partner <span class="icons">✏️ 📋</span></label>
         <select id="partner2Code">
           <option value="">-- Selecione (Opcional) --</option>
-          <!-- Opções preenchidas dinamicamente conforme source 2 -->
         </select>
       </div>
 
@@ -422,13 +581,12 @@
       </div>
     </div>
 
-    <!-- Section 3: Set Your Query Options -->
     <div class="section-header">Set <span>Your Query Options</span></div>
     
     <div class="grid-3-col">
       <div class="form-control">
         <label for="breakdownMode">Breakdown Mode <span class="icons">✏️ 📋</span></label>
-        <input type="text" id="breakdownMode" placeholder="ex: Plus ou classic">
+        <select id="breakdownMode"><option value="Plus" selected>Plus</option><option value="classic">Classic</option></select>
       </div>
 
       <div class="form-control">
@@ -444,7 +602,6 @@
       </div>
     </div>
 
-    <!-- Action Buttons -->
     <div class="action-row">
       <button type="submit" class="action-btn primary">👁 Preview / Consultar</button>
       <button type="button" class="action-btn" id="btnReset">🔄 Reset</button>
@@ -452,7 +609,6 @@
 
   </form>
 
-  <!-- Output Panel -->
   <div class="results-panel">
     <h3>Generated Request URL</h3>
     <div id="generatedUrl" class="url-display">Nenhuma requisição enviada ainda.</div>
@@ -465,7 +621,6 @@
 </div>
 
 <script>
-  // DADOS DOS MENUS FORNECIDOS VIA JSON (Sources 2, 3 e 4)
   const partnersData = [
     {"id": 4, "text": "Afghanistan", "PartnerCode": 4},
     {"id": 472, "text": "Africa CAMEU region, nes", "PartnerCode": 472},
@@ -1043,10 +1198,9 @@
     {"id": "M", "text": "Monthly"}
   ];
 
-  // Preenchimento dinâmico das opções nos elementos <select>
   function populateSelectOptions() {
-    // 1. Frequência
     const freqSelect = document.getElementById('freqCode');
+
     frequenciesData.forEach(item => {
       const opt = document.createElement('option');
       opt.value = item.id;
@@ -1054,41 +1208,379 @@
       freqSelect.appendChild(opt);
     });
 
-    // 2. Reporters
     const reporterSelect = document.getElementById('reporterCode');
-    reportersData.forEach(item => {
+    const partnerSelect = document.getElementById('partnerCode');
+    const partner2Select = document.getElementById('partner2Code');
+
+    const worldOption = { id: 0, text: 'World', reporterCode: 0, PartnerCode: 0 };
+
+    [worldOption, ...reportersData].forEach(item => {
       const opt = document.createElement('option');
       opt.value = item.reporterCode;
       opt.textContent = `${item.text} (${item.reporterCode})`;
       reporterSelect.appendChild(opt);
     });
 
-    // 3. Partners (Multi) e 2nd Partner (Single)
-    const partnerSelect = document.getElementById('partnerCode');
-    const partner2Select = document.getElementById('partner2Code');
-
-    partnersData.forEach(item => {
-      // Option para Partner Multi
+    [worldOption, ...partnersData].forEach(item => {
       const opt1 = document.createElement('option');
       opt1.value = item.PartnerCode;
       opt1.textContent = `${item.text} (${item.PartnerCode})`;
       partnerSelect.appendChild(opt1);
 
-      // Option para 2nd Partner
       const opt2 = document.createElement('option');
       opt2.value = item.PartnerCode;
       opt2.textContent = `${item.text} (${item.PartnerCode})`;
       partner2Select.appendChild(opt2);
     });
+
+    setupSearchMultiSelect('reporterSelectWidget', 'reporterCode', {
+      worldValue: '0',
+      worldLabel: 'World'
+    });
+
+    setupSearchMultiSelect('partnerSelectWidget', 'partnerCode', {
+      worldValue: '0',
+      worldLabel: 'World'
+    });
+
+    setupHsSelect();
   }
 
-  // Executa o preenchimento ao carregar
-  populateSelectOptions();
+  function setupSearchMultiSelect(widgetId, selectId, config = {}) {
+    const widget = document.getElementById(widgetId);
+    const select = document.getElementById(selectId);
+    if (!widget || !select) return;
 
-  // Setup de alternância de botões pílula (Type/Classifications)
+    const control = widget.querySelector('.search-select-control');
+    const search = widget.querySelector('.search-select-search');
+    const optionsBox = widget.querySelector('.search-select-options');
+
+    const getOptions = () => Array.from(select.options);
+
+    function renderControl() {
+      control.innerHTML = '';
+      const selected = Array.from(select.selectedOptions);
+
+      if (!selected.length) {
+        const placeholder = document.createElement('span');
+        placeholder.className = 'search-select-placeholder';
+        placeholder.textContent = 'Selecione...';
+        control.appendChild(placeholder);
+        return;
+      }
+
+      selected.forEach(option => {
+        const chip = document.createElement('span');
+        chip.className = 'selected-chip';
+        chip.textContent = option.textContent;
+
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = '×';
+        remove.title = `Remover ${option.textContent}`;
+        remove.addEventListener('click', (event) => {
+          event.stopPropagation();
+          option.selected = false;
+          renderControl();
+          renderOptions();
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+
+        chip.appendChild(remove);
+        control.appendChild(chip);
+      });
+    }
+
+    function renderOptions() {
+      const term = search.value.trim().toLowerCase();
+      optionsBox.innerHTML = '';
+
+      const filtered = getOptions().filter(option =>
+        option.textContent.toLowerCase().includes(term) ||
+        String(option.value).toLowerCase().includes(term)
+      );
+
+      if (!filtered.length) {
+        optionsBox.innerHTML = '<div class="search-select-empty">Nenhum resultado encontrado.</div>';
+        return;
+      }
+
+      filtered.forEach(option => {
+        const row = document.createElement('div');
+        row.className = 'search-select-option' + (option.selected ? ' selected' : '');
+
+        const label = document.createElement('span');
+        label.textContent = option.textContent;
+
+        const code = document.createElement('span');
+        code.className = 'code';
+        code.textContent = option.value;
+
+        row.append(label, code);
+
+        row.addEventListener('click', () => {
+          const isWorld = config.worldValue !== undefined && String(option.value) === String(config.worldValue);
+
+          if (isWorld && !option.selected) {
+            getOptions().forEach(o => o.selected = false);
+            option.selected = true;
+          } else if (option.selected) {
+            option.selected = false;
+          } else {
+            if (config.worldValue !== undefined) {
+              const world = getOptions().find(o => String(o.value) === String(config.worldValue));
+              if (world) world.selected = false;
+            }
+            option.selected = true;
+          }
+
+          renderControl();
+          renderOptions();
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+
+        optionsBox.appendChild(row);
+      });
+    }
+
+    control.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('.search-select.open').forEach(el => {
+        if (el !== widget) el.classList.remove('open');
+      });
+      widget.classList.toggle('open');
+      if (widget.classList.contains('open')) {
+        search.focus();
+        renderOptions();
+      }
+    });
+
+    search.addEventListener('input', renderOptions);
+    search.addEventListener('keydown', event => {
+      if (event.key === 'Escape') widget.classList.remove('open');
+    });
+
+    widget.querySelectorAll('[data-action]').forEach(button => {
+      button.addEventListener('click', event => {
+        event.stopPropagation();
+
+        if (button.dataset.action === 'clear') {
+          getOptions().forEach(o => o.selected = false);
+        }
+
+        if (button.dataset.action === 'select-all') {
+          getOptions().forEach(o => o.selected = true);
+          if (config.worldValue !== undefined) {
+            const world = getOptions().find(o => String(o.value) === String(config.worldValue));
+            if (world) world.selected = false;
+          }
+        }
+
+        renderControl();
+        renderOptions();
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    });
+
+    renderControl();
+    renderOptions();
+  }
+
+  /* Setup customizável para aceitar arrays/listas no HS (SH6) */
+  function setupHsSelect() {
+    const widget = document.getElementById('hsSelectWidget');
+    const input = document.getElementById('cmdCode');
+    if (!widget || !input) return;
+
+    const control = widget.querySelector('.search-select-control');
+    const search = widget.querySelector('.search-select-search');
+    const optionsBox = widget.querySelector('.search-select-options');
+
+    const defaultOptions = [
+      { value: 'TOTAL', label: 'All (TOTAL)', description: 'Todos os códigos HS' },
+      { value: '0901', label: '0901', description: 'Café, chá, mate e especiarias' },
+      { value: '1201', label: '1201', description: 'Soja, mesmo triturada' },
+      { value: '2601', label: '2601', description: 'Minérios de ferro e seus concentrados' }
+    ];
+
+    function getSelectedCodes() {
+      const val = input.value.trim();
+      if (!val) return [];
+      return val.split(',').map(s => s.trim()).filter(Boolean);
+    }
+
+    function setSelectedCodes(codesArray) {
+      // Remove duplicatas
+      const unique = [...new Set(codesArray.map(c => c.toUpperCase()))];
+      input.value = unique.join(',');
+      renderControl();
+      renderOptions();
+    }
+
+    function addCodes(newCodes) {
+      let current = getSelectedCodes();
+      
+      // Se estiver adicionando códigos específicos, remove 'TOTAL'
+      if (newCodes.some(c => c.toUpperCase() !== 'TOTAL')) {
+        current = current.filter(c => c.toUpperCase() !== 'TOTAL');
+      }
+      
+      // Se estiver adicionando TOTAL, limpa o resto
+      if (newCodes.some(c => c.toUpperCase() === 'TOTAL')) {
+        current = [];
+      }
+
+      setSelectedCodes([...current, ...newCodes]);
+    }
+
+    function removeCode(codeToRemove) {
+      const current = getSelectedCodes().filter(c => c.toUpperCase() !== codeToRemove.toUpperCase());
+      setSelectedCodes(current);
+    }
+
+    function parseInputCodes(str) {
+      if (!str) return [];
+      // Suporta: arrays ['0901', '0902'], virgula, ponto e virgula, espacos ou quebras de linha
+      return str
+        .replace(/[\[\]'"]/g, ' ')
+        .split(/[\s,;]+/)
+        .map(s => s.trim().toUpperCase())
+        .filter(s => s.length > 0);
+    }
+
+    function renderControl() {
+      control.innerHTML = '';
+      const selected = getSelectedCodes();
+
+      if (!selected.length) {
+        const placeholder = document.createElement('span');
+        placeholder.className = 'search-select-placeholder';
+        placeholder.textContent = 'Adicionar códigos HS/SH6...';
+        control.appendChild(placeholder);
+        return;
+      }
+
+      selected.forEach(code => {
+        const chip = document.createElement('span');
+        chip.className = 'selected-chip';
+        chip.textContent = code === 'TOTAL' ? 'All (TOTAL)' : code;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.textContent = '×';
+        removeBtn.title = `Remover ${code}`;
+        removeBtn.addEventListener('click', (event) => {
+          event.stopPropagation();
+          removeCode(code);
+        });
+
+        chip.appendChild(removeBtn);
+        control.appendChild(chip);
+      });
+    }
+
+    function renderOptions() {
+      const term = search.value.trim().toLowerCase();
+      const selected = getSelectedCodes();
+      optionsBox.innerHTML = '';
+
+      const filtered = defaultOptions.filter(o =>
+        o.label.toLowerCase().includes(term) ||
+        o.description.toLowerCase().includes(term)
+      );
+
+      filtered.forEach(option => {
+        const isSelected = selected.includes(option.value);
+        const row = document.createElement('div');
+        row.className = 'search-select-option' + (isSelected ? ' selected' : '');
+
+        const label = document.createElement('span');
+        label.textContent = option.label;
+
+        const desc = document.createElement('span');
+        desc.className = 'code';
+        desc.textContent = option.description;
+
+        row.append(label, desc);
+
+        row.addEventListener('click', () => {
+          if (isSelected) {
+            removeCode(option.value);
+          } else {
+            addCodes([option.value]);
+          }
+          search.value = '';
+          renderOptions();
+        });
+
+        optionsBox.appendChild(row);
+      });
+
+      if (!filtered.length && term) {
+        const custom = document.createElement('div');
+        custom.className = 'search-select-empty';
+        custom.textContent = `Pressione Enter para adicionar "${search.value.trim()}"`;
+        optionsBox.appendChild(custom);
+      }
+    }
+
+    control.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('.search-select.open').forEach(el => {
+        if (el !== widget) el.classList.remove('open');
+      });
+      widget.classList.toggle('open');
+      if (widget.classList.contains('open')) {
+        search.focus();
+        renderOptions();
+      }
+    });
+
+    search.addEventListener('input', renderOptions);
+
+    // Adição via Enter ou colagem
+    search.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        const parsed = parseInputCodes(search.value);
+        if (parsed.length) {
+          addCodes(parsed);
+          search.value = '';
+          renderOptions();
+        }
+      }
+      if (event.key === 'Escape') widget.classList.remove('open');
+    });
+
+    // Ações do menu (TOTAL / Limpar)
+    widget.querySelectorAll('[data-action]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (btn.dataset.action === 'select-total') {
+          setSelectedCodes(['TOTAL']);
+        }
+        if (btn.dataset.action === 'clear') {
+          setSelectedCodes([]);
+        }
+        search.value = '';
+        renderOptions();
+      });
+    });
+
+    renderControl();
+    renderOptions();
+  }
+
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.search-select')) {
+      document.querySelectorAll('.search-select.open').forEach(el => el.classList.remove('open'));
+    }
+  });
+
   function setupPillGroup(groupId, hiddenInputId) {
     const container = document.getElementById(groupId);
     const hiddenInput = document.getElementById(hiddenInputId);
+    if (!container || !hiddenInput) return;
     const buttons = container.querySelectorAll('.btn-group-btn');
 
     buttons.forEach(btn => {
@@ -1100,10 +1592,6 @@
     });
   }
 
-  setupPillGroup('group-typeCode', 'typeCode');
-  setupPillGroup('group-clCode', 'clCode');
-
-  // Auxiliar para obter valores de selects múltiplos concatenados por vírgula
   const getSelectedValuesCSV = (selectId) => {
     const select = document.getElementById(selectId);
     if (!select) return '';
@@ -1111,104 +1599,131 @@
     return selected.join(',');
   };
 
-  // Auxiliar para limpar inputs normais
   const getCleanInputValue = (id) => {
     const el = document.getElementById(id);
     return el ? el.value.replace(/\s+/g, '') : '';
   };
 
-  // Botão de Reset
-  document.getElementById('btnReset').addEventListener('click', () => {
-    document.getElementById('comtradeForm').reset();
-    document.getElementById('generatedUrl').textContent = 'Nenhuma requisição enviada ainda.';
-    document.getElementById('output').textContent = 'Clique em "Preview / Consultar" para executar a chamada na API...';
-    document.getElementById('status').textContent = '';
-  });
+  // Inicialização no DOM
+  document.addEventListener('DOMContentLoaded', () => {
+    populateSelectOptions();
+    setupPillGroup('group-typeCode', 'typeCode');
+    setupPillGroup('group-clCode', 'clCode');
 
-  // Manipulação de Submit / Chamada API
-  document.getElementById('comtradeForm').addEventListener('submit', async function(e) {
-    e.preventDefault();
+    // Botão de Reset
+    document.getElementById('btnReset').addEventListener('click', () => {
+      document.getElementById('comtradeForm').reset();
 
-    const apiKey = document.getElementById('apiKey').value.trim();
-    const typeCode = document.getElementById('typeCode').value;
-    const freqCode = document.getElementById('freqCode').value;
-    const clCode = document.getElementById('clCode').value;
+      document.getElementById('cmdCode').value = 'TOTAL';
+      document.getElementById('breakdownMode').value = 'Plus';
+      document.getElementById('reporterCode').selectedIndex = -1;
+      document.getElementById('partnerCode').selectedIndex = -1;
 
-    const reporterCode = getSelectedValuesCSV('reporterCode');
-    const partnerCode = getSelectedValuesCSV('partnerCode');
-    const partner2Code = document.getElementById('partner2Code').value;
-    
-    const period = getCleanInputValue('period');
-    const cmdCode = getCleanInputValue('cmdCode');
-    const flowCode = getCleanInputValue('flowCode');
-    const customsCode = getCleanInputValue('customsCode');
-    const motCode = getCleanInputValue('motCode');
-    const aggregateBy = getCleanInputValue('aggregateBy');
-    const breakdownMode = getCleanInputValue('breakdownMode');
-    const includeDesc = document.getElementById('includeDesc').checked;
-
-    const outputElement = document.getElementById('output');
-    const statusElement = document.getElementById('status');
-    const urlDisplay = document.getElementById('generatedUrl');
-
-    // Construção do Endpoint
-    let url = `https://comtradeapi.un.org/data/v1/get/${typeCode}/${freqCode}/${clCode}`;
-
-    const params = new URLSearchParams();
-    if (reporterCode) params.append('reporterCode', reporterCode);
-    if (period) params.append('period', period);
-    if (partnerCode) params.append('partnerCode', partnerCode);
-    if (partner2Code) params.append('partner2Code', partner2Code);
-    if (cmdCode) params.append('cmdCode', cmdCode);
-    if (flowCode) params.append('flowCode', flowCode);
-    if (customsCode) params.append('customsCode', customsCode);
-    if (motCode) params.append('motCode', motCode);
-    if (aggregateBy) params.append('aggregateBy', aggregateBy);
-    if (breakdownMode) params.append('breakdownMode', breakdownMode);
-    if (includeDesc) params.append('includeDesc', 'true');
-
-    if (params.toString()) {
-      url += `?${params.toString()}`;
-    }
-
-    urlDisplay.textContent = url;
-    statusElement.textContent = 'Buscando dados na API...';
-    statusElement.style.color = '#38bdf8';
-    outputElement.textContent = 'Aguardando resposta...';
-
-    try {
-      const response = await fetch(url, {
-        method: 'GET',
-        headers: {
-          'Ocp-Apim-Subscription-Key': apiKey,
-          'Content-Type': 'application/json'
-        }
+      document.querySelectorAll('.search-select').forEach(widget => {
+        widget.classList.remove('open');
       });
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`HTTP Error ${response.status}: ${response.statusText}\n\nDetalhes:\n${errorText}`);
-      }
-
-      const data = await response.json();
-      statusElement.textContent = 'Sucesso (200 OK)';
-      statusElement.style.color = '#3fb950';
-      outputElement.textContent = JSON.stringify(data, null, 2);
-
-    } catch (error) {
-      statusElement.textContent = 'Erro de Conexão / Requisição!';
-      statusElement.style.color = '#f85149';
+      const reporterWidget = document.getElementById('reporterSelectWidget');
+      const partnerWidget = document.getElementById('partnerSelectWidget');
+      const hsWidget = document.getElementById('hsSelectWidget');
       
-      if (error.message.includes('Failed to fetch')) {
-        outputElement.textContent = 
-          `Erro: Failed to fetch\n\n` +
-          `Possíveis causas:\n` +
-          `1. Bloqueio de CORS: O navegador bloqueou a chamada. Execute este HTML via servidor local (ex: Live Server / http://localhost).\n` +
-          `2. Chave de API inválida ou sem permissão para estes filtros.`;
-      } else {
-        outputElement.textContent = error.message;
+      if (reporterWidget) reporterWidget.querySelector('.search-select-control').innerHTML =
+        '<span class="search-select-placeholder">Selecione...</span>';
+      if (partnerWidget) partnerWidget.querySelector('.search-select-control').innerHTML =
+        '<span class="search-select-placeholder">Selecione...</span>';
+      if (hsWidget) {
+        setupHsSelect();
       }
-    }
+
+      document.getElementById('generatedUrl').textContent = 'Nenhuma requisição enviada ainda.';
+      document.getElementById('output').textContent = 'Clique em "Preview / Consultar" para executar a chamada na API...';
+      document.getElementById('status').textContent = '';
+    });
+
+    // Submissão / API
+    document.getElementById('comtradeForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const apiKey = document.getElementById('apiKey').value.trim();
+      const typeCode = document.getElementById('typeCode').value;
+      const freqCode = document.getElementById('freqCode').value;
+      const clCode = document.getElementById('clCode').value;
+
+      const reporterCode = getSelectedValuesCSV('reporterCode');
+      const partnerCode = getSelectedValuesCSV('partnerCode');
+      const partner2Code = document.getElementById('partner2Code').value;
+      
+      const period = getCleanInputValue('period');
+      const cmdCode = getCleanInputValue('cmdCode');
+      const flowCode = getCleanInputValue('flowCode');
+      const customsCode = getCleanInputValue('customsCode');
+      const motCode = getCleanInputValue('motCode');
+      const aggregateBy = getCleanInputValue('aggregateBy');
+      const breakdownMode = getCleanInputValue('breakdownMode');
+      const includeDesc = document.getElementById('includeDesc').checked;
+
+      const outputElement = document.getElementById('output');
+      const statusElement = document.getElementById('status');
+      const urlDisplay = document.getElementById('generatedUrl');
+
+      let url = `https://comtradeapi.un.org/data/v1/get/${typeCode}/${freqCode}/${clCode}`;
+
+      const params = new URLSearchParams();
+      if (reporterCode) params.append('reporterCode', reporterCode);
+      if (period) params.append('period', period);
+      if (partnerCode) params.append('partnerCode', partnerCode);
+      if (partner2Code) params.append('partner2Code', partner2Code);
+      if (cmdCode) params.append('cmdCode', cmdCode);
+      if (flowCode) params.append('flowCode', flowCode);
+      if (customsCode) params.append('customsCode', customsCode);
+      if (motCode) params.append('motCode', motCode);
+      if (aggregateBy) params.append('aggregateBy', aggregateBy);
+      if (breakdownMode) params.append('breakdownMode', breakdownMode);
+      if (includeDesc) params.append('includeDesc', 'true');
+
+      if (params.toString()) {
+        url += `?${params.toString()}`;
+      }
+
+      urlDisplay.textContent = url;
+      statusElement.textContent = 'Buscando dados na API...';
+      statusElement.style.color = '#38bdf8';
+      outputElement.textContent = 'Aguardando resposta...';
+
+      try {
+        const response = await fetch(url, {
+          method: 'GET',
+          headers: {
+            'Ocp-Apim-Subscription-Key': apiKey,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`HTTP Error ${response.status}: ${response.statusText}\n\nDetalhes:\n${errorText}`);
+        }
+
+        const data = await response.json();
+        statusElement.textContent = 'Sucesso (200 OK)';
+        statusElement.style.color = '#3fb950';
+        outputElement.textContent = JSON.stringify(data, null, 2);
+
+      } catch (error) {
+        statusElement.textContent = 'Erro de Conexão / Requisição!';
+        statusElement.style.color = '#f85149';
+        
+        if (error.message.includes('Failed to fetch')) {
+          outputElement.textContent = 
+            `Erro: Failed to fetch\n\n` +
+            `Possíveis causas:\n` +
+            `1. Bloqueio de CORS: O navegador bloqueou a chamada. Execute este HTML via servidor local (ex: Live Server / http://localhost).\n` +
+            `2. Chave de API inválida ou sem permissão para estes filtros.`;
+        } else {
+          outputElement.textContent = error.message;
+        }
+      }
+    });
   });
 </script>
 
