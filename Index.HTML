@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UN Comtrade - Trade Data</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #171a1d;
+      color: #e1e6ed;
+      margin: 0;
+      padding: 24px;
+      font-size: 14px;
+    }
+
+    .main-container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* Header & Breadcrumb */
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    h1.page-title {
+      font-size: 28px;
+      font-weight: 600;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    .breadcrumb {
+      color: #8c9ba5;
+      font-size: 13px;
+    }
+    .breadcrumb a {
+      color: #38bdf8;
+      text-decoration: none;
+    }
+
+    /* Notice Banner */
+    .notice-banner {
+      background-color: #21262c;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 12px 16px;
+      color: #a3b3c2;
+      font-size: 13px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .notice-banner a {
+      color: #38bdf8;
+      text-decoration: none;
+    }
+
+    /* Section Headers */
+    .section-header {
+      font-size: 16px;
+      font-weight: 600;
+      color: #38bdf8;
+      margin-top: 24px;
+      margin-bottom: 12px;
+    }
+    .section-header span {
+      color: #ffffff;
+    }
+
+    /* Top Filter Groups */
+    .top-filters {
+      display: flex;
+      gap: 32px;
+      flex-wrap: wrap;
+      background-color: #1c2126;
+      padding: 16px 20px;
+      border-radius: 6px;
+      border: 1px solid #2d333b;
+      margin-bottom: 20px;
+    }
+
+    .filter-group-inline {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .filter-group-inline label {
+      font-size: 13px;
+      color: #8c9ba5;
+    }
+
+    /* Pill Button Toggles */
+    .btn-group {
+      display: inline-flex;
+      background-color: #121518;
+      border: 1px solid #363d44;
+      border-radius: 20px;
+      padding: 2px;
+    }
+    .btn-group-btn {
+      background: transparent;
+      border: none;
+      color: #a3b3c2;
+      padding: 5px 16px;
+      font-size: 13px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-group-btn.active {
+      background-color: #444c56;
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    /* API Key Field */
+    .api-key-container {
+      background-color: #1c2126;
+      padding: 12px 20px;
+      border-radius: 6px;
+      border: 1px solid #2d333b;
+      margin-bottom: 20px;
+    }
+
+    /* Grid Layouts */
+    .grid-3-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-3-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-control {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-control label {
+      font-size: 13px;
+      color: #a3b3c2;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .form-control label .icons {
+      color: #637280;
+      font-size: 12px;
+    }
+
+    /* Inputs and Selects styled like Dark Theme Controls */
+    input[type="text"],
+    input[type="password"],
+    select {
+      background-color: #121518;
+      border: 1px solid #363d44;
+      border-radius: 6px;
+      color: #ffffff;
+      padding: 8px 12px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select[multiple] {
+      height: 100px;
+      padding: 4px;
+    }
+
+    select option {
+      background-color: #1c2126;
+      color: #ffffff;
+      padding: 4px 8px;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    select:focus {
+      border-color: #38bdf8;
+    }
+
+    small.hint {
+      color: #637280;
+      font-size: 11px;
+    }
+
+    /* Action Buttons Row */
+    .action-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 30px 0 20px 0;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      background-color: #1c2126;
+      border: 1px solid #444c56;
+      color: #ffffff;
+      padding: 8px 24px;
+      border-radius: 20px;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+      background-color: #2d333b;
+      border-color: #637280;
+    }
+
+    .action-btn.primary {
+      background-color: #1f6feb;
+      border-color: #388bfd;
+    }
+
+    .action-btn.primary:hover {
+      background-color: #1158c7;
+    }
+
+    /* Output Panel */
+    .results-panel {
+      background-color: #1c2126;
+      border: 1px solid #2d333b;
+      border-radius: 6px;
+      padding: 16px 20px;
+      margin-top: 20px;
+    }
+
+    .results-panel h3 {
+      margin-top: 0;
+      font-size: 14px;
+      color: #38bdf8;
+    }
+
+    .url-display {
+      word-break: break-all;
+      color: #8c9ba5;
+      font-family: monospace;
+      font-size: 12px;
+      background: #121518;
+      padding: 8px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+
+    pre {
+      background-color: #121518;
+      color: #adbac7;
+      padding: 12px;
+      border-radius: 6px;
+      overflow-x: auto;
+      max-height: 400px;
+      font-size: 12px;
+      border: 1px solid #2d333b;
+    }
+
+    .status-msg {
+      font-weight: 500;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .checkbox-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #a3b3c2;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="main-container">
+  
+  <!-- Breadcrumb -->
+  <div class="header-bar">
+    <h1 class="page-title">Trade Data</h1>
+    <div class="breadcrumb">
+      <a href="#">Home</a> &gt; <a href="#">Data</a> &gt; Trade Data
+    </div>
+  </div>
+
+  <!-- Notice Banner -->
+  <div class="notice-banner">
+    <div>
+      <strong>UN Comtrade</strong> regularly updates its data as official information becomes available from statistical authorities. 
+      You can review the available data <a href="#">here</a>.
+    </div>
+  </div>
+
+  <form id="comtradeForm">
+
+    <!-- API Key Section -->
+    <div class="api-key-container">
+      <div class="form-control">
+        <label for="apiKey">Primary Subscription Key (Header) *</label>
+        <input type="password" id="apiKey" placeholder="Cole sua Ocp-Apim-Subscription-Key aqui..." required>
+      </div>
+    </div>
+
+    <!-- Section 1: What are you looking for? -->
+    <div class="section-header">What <span>are you looking for?</span></div>
+    
+    <div class="top-filters">
+      <!-- Type of Product -->
+      <div class="filter-group-inline">
+        <label>Type of Product</label>
+        <div class="btn-group" id="group-typeCode">
+          <button type="button" class="btn-group-btn active" data-value="C">Goods</button>
+          <button type="button" class="btn-group-btn" data-value="S">Services</button>
+        </div>
+      </div>
+
+      <!-- Frequency Menu preenchido via JS conforme source 4 -->
+      <div class="filter-group-inline">
+        <label for="freqCode">Frequency</label>
+        <select id="freqCode" style="width: 150px; padding: 5px 10px;">
+          <!-- Opções inseridas dinamicamente via JSON -->
+        </select>
+      </div>
+
+      <!-- Classifications -->
+      <div class="filter-group-inline">
+        <label>Classifications</label>
+        <div class="btn-group" id="group-clCode">
+          <button type="button" class="btn-group-btn active" data-value="HS">HS</button>
+          <button type="button" class="btn-group-btn" data-value="SITC">SITC</button>
+          <button type="button" class="btn-group-btn" data-value="BEC">BEC</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hidden Inputs for Pill Selections -->
+    <input type="hidden" id="typeCode" value="C">
+    <input type="hidden" id="clCode" value="HS">
+
+    <!-- Section 2: Refine your search -->
+    <div class="section-header">Refine <span>your search</span></div>
+    
+    <div class="grid-3-col">
+      <!-- Column 1 -->
+      <div class="form-control">
+        <label for="cmdCode">HS (as reported) Commodity Codes <span class="icons">✏️ 📋</span></label>
+        <input type="text" id="cmdCode" placeholder="ex: TOTAL, 0901, 0902">
+      </div>
+
+      <!-- Column 2 (Reporters - Select Multi) -->
+      <div class="form-control">
+        <label for="reporterCode">Reporters <span class="icons">✏️ 📋</span></label>
+        <select id="reporterCode" multiple>
+          <!-- Opções preenchidas dinamicamente conforme source 3 -->
+        </select>
+        <small class="hint">Segure Ctrl (ou Cmd) para selecionar múltiplos países.</small>
+      </div>
+
+      <!-- Column 3 -->
+      <div class="form-control">
+        <label for="flowCode">Trade Flows <span class="icons">✏️ 📋</span></label>
+        <input type="text" id="flowCode" placeholder="ex: M (Import), X (Export)">
+      </div>
+
+      <!-- Row 2 -->
+      <div class="form-control">
+        <label for="period">Periods (year, month) <span class="icons">✏️ 📋</span></label>
+        <input type="text" id="period" placeholder="ex: 2025, 2024 ou 202401">
+      </div>
+
+      <!-- Partners - Select Multi -->
+      <div class="form-control">
+        <label for="partnerCode">Partners <span class="icons">✏️ 📋</span></label>
+        <select id="partnerCode" multiple>
+          <!-- Opções preenchidas dinamicamente conforme source 2 -->
+        </select>
+        <small class="hint">Segure Ctrl (ou Cmd) para selecionar múltiplos parceiros.</small>
+      </div>
+
+      <div class="form-control">
+        <label for="motCode">Modes of Transport <span class="icons">✏️ 📋</span></label>
+        <input type="text" id="motCode" placeholder="ex: 0 (TOTAL), 10 (Air)">
+      </div>
+
+      <!-- Row 3 -->
+      <div class="form-control" style="grid-column: span 1;">
+        <!-- Espaço em branco para alinhamento da grade -->
+      </div>
+
+      <!-- 2nd Partner - Select Single -->
+      <div class="form-control">
+        <label for="partner2Code">2nd Partner <span class="icons">✏️ 📋</span></label>
+        <select id="partner2Code">
+          <option value="">-- Selecione (Opcional) --</option>
+          <!-- Opções preenchidas dinamicamente conforme source 2 -->
+        </select>
+      </div>
+
+      <div class="form-control">
+        <label for="customsCode">Customs Codes <span class="icons">✏️ 📋</span></label>
+        <input type="text" id="customsCode" placeholder="ex: C00 (TOTAL)">
+      </div>
+    </div>
+
+    <!-- Section 3: Set Your Query Options -->
+    <div class="section-header">Set <span>Your Query Options</span></div>
+    
+    <div class="grid-3-col">
+      <div class="form-control">
+        <label for="breakdownMode">Breakdown Mode <span class="icons">✏️ 📋</span></label>
+        <input type="text" id="breakdownMode" placeholder="ex: Plus ou classic">
+      </div>
+
+      <div class="form-control">
+        <label for="aggregateBy">Aggregate By <span class="icons">✏️ 📋</span></label>
+        <input type="text" id="aggregateBy" placeholder="ex: reporterCode,cmdCode">
+      </div>
+
+      <div class="form-control" style="justify-content: flex-end;">
+        <label class="checkbox-inline">
+          <input type="checkbox" id="includeDesc" value="true">
+          Include descriptions (includeDesc)
+        </label>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-row">
+      <button type="submit" class="action-btn primary">👁 Preview / Consultar</button>
+      <button type="button" class="action-btn" id="btnReset">🔄 Reset</button>
+    </div>
+
+  </form>
+
+  <!-- Output Panel -->
+  <div class="results-panel">
+    <h3>Generated Request URL</h3>
+    <div id="generatedUrl" class="url-display">Nenhuma requisição enviada ainda.</div>
+
+    <h3>API Response JSON</h3>
+    <div id="status" class="status-msg"></div>
+    <pre id="output">Clique em "Preview / Consultar" para executar a chamada na API...</pre>
+  </div>
+
+</div>
+
+<script>
+  // DADOS DOS MENUS FORNECIDOS VIA JSON (Sources 2, 3 e 4)
+  const partnersData = [
+    {"id": 4, "text": "Afghanistan", "PartnerCode": 4},
+    {"id": 472, "text": "Africa CAMEU region, nes", "PartnerCode": 472},
+    {"id": 248, "text": "Åland Islands ", "PartnerCode": 248},
+    {"id": 8, "text": "Albania", "PartnerCode": 8},
+    {"id": 12, "text": "Algeria", "PartnerCode": 12},
+    {"id": 16, "text": "American Samoa", "PartnerCode": 16},
+    {"id": 20, "text": "Andorra", "PartnerCode": 20},
+    {"id": 24, "text": "Angola", "PartnerCode": 24},
+    {"id": 660, "text": "Anguilla", "PartnerCode": 660},
+    {"id": 10, "text": "Antarctica", "PartnerCode": 10},
+    {"id": 28, "text": "Antigua and Barbuda", "PartnerCode": 28},
+    {"id": 886, "text": "Arab Rep. of Yemen (...1990)", "PartnerCode": 886},
+    {"id": 899, "text": "Areas, nes", "PartnerCode": 899},
+    {"id": 32, "text": "Argentina", "PartnerCode": 32},
+    {"id": 51, "text": "Armenia", "PartnerCode": 51},
+    {"id": 533, "text": "Aruba", "PartnerCode": 533},
+    {"id": 36, "text": "Australia", "PartnerCode": 36},
+    {"id": 40, "text": "Austria", "PartnerCode": 40},
+    {"id": 31, "text": "Azerbaijan", "PartnerCode": 31},
+    {"id": 44, "text": "Bahamas", "PartnerCode": 44},
+    {"id": 48, "text": "Bahrain", "PartnerCode": 48},
+    {"id": 50, "text": "Bangladesh", "PartnerCode": 50},
+    {"id": 52, "text": "Barbados", "PartnerCode": 52},
+    {"id": 112, "text": "Belarus", "PartnerCode": 112},
+    {"id": 56, "text": "Belgium", "PartnerCode": 56},
+    {"id": 58, "text": "Belgium-Luxembourg (...1998)", "PartnerCode": 58},
+    {"id": 84, "text": "Belize", "PartnerCode": 84},
+    {"id": 204, "text": "Benin", "PartnerCode": 204},
+    {"id": 60, "text": "Bermuda", "PartnerCode": 60},
+    {"id": 64, "text": "Bhutan", "PartnerCode": 64},
+    {"id": 68, "text": "Bolivia (Plurinational State of)", "PartnerCode": 68},
+    {"id": 535, "text": "Bonaire", "PartnerCode": 535},
+    {"id": 70, "text": "Bosnia Herzegovina", "PartnerCode": 70},
+    {"id": 72, "text": "Botswana", "PartnerCode": 72},
+    {"id": 74, "text": "Bouvet Island", "PartnerCode": 74},
+    {"id": 80, "text": "Br. Antarctic Terr.", "PartnerCode": 80},
+    {"id": 86, "text": "Br. Indian Ocean Terr.", "PartnerCode": 86},
+    {"id": 92, "text": "Br. Virgin Isds", "PartnerCode": 92},
+    {"id": 76, "text": "Brazil", "PartnerCode": 76},
+    {"id": 96, "text": "Brunei Darussalam", "PartnerCode": 96},
+    {"id": 100, "text": "Bulgaria", "PartnerCode": 100},
+    {"id": 837, "text": "Bunkers", "PartnerCode": 837},
+    {"id": 854, "text": "Burkina Faso", "PartnerCode": 854},
+    {"id": 108, "text": "Burundi", "PartnerCode": 108},
+    {"id": 132, "text": "Cabo Verde", "PartnerCode": 132},
+    {"id": 471, "text": "CACM, nes", "PartnerCode": 471},
+    {"id": 116, "text": "Cambodia", "PartnerCode": 116},
+    {"id": 120, "text": "Cameroon", "PartnerCode": 120},
+    {"id": 124, "text": "Canada", "PartnerCode": 124},
+    {"id": 129, "text": "Caribbean, nes", "PartnerCode": 129},
+    {"id": 136, "text": "Cayman Isds", "PartnerCode": 136},
+    {"id": 140, "text": "Central African Rep.", "PartnerCode": 140},
+    {"id": 148, "text": "Chad", "PartnerCode": 148},
+    {"id": 830, "text": "Channel Islands ", "PartnerCode": 830},
+    {"id": 152, "text": "Chile", "PartnerCode": 152},
+    {"id": 156, "text": "China", "PartnerCode": 156},
+    {"id": 344, "text": "China, Hong Kong SAR", "PartnerCode": 344},
+    {"id": 446, "text": "China, Macao SAR", "PartnerCode": 446},
+    {"id": 162, "text": "Christmas Isds", "PartnerCode": 162},
+    {"id": 166, "text": "Cocos Isds", "PartnerCode": 166},
+    {"id": 170, "text": "Colombia", "PartnerCode": 170},
+    {"id": 174, "text": "Comoros", "PartnerCode": 174},
+    {"id": 178, "text": "Congo", "PartnerCode": 178},
+    {"id": 184, "text": "Cook Isds", "PartnerCode": 184},
+    {"id": 188, "text": "Costa Rica", "PartnerCode": 188},
+    {"id": 384, "text": "Côte d'Ivoire", "PartnerCode": 384},
+    {"id": 191, "text": "Croatia", "PartnerCode": 191},
+    {"id": 192, "text": "Cuba", "PartnerCode": 192},
+    {"id": 531, "text": "Curaçao", "PartnerCode": 531},
+    {"id": 196, "text": "Cyprus", "PartnerCode": 196},
+    {"id": 203, "text": "Czechia", "PartnerCode": 203},
+    {"id": 200, "text": "Czechoslovakia (...1992)", "PartnerCode": 200},
+    {"id": 408, "text": "Dem. People's Rep. of Korea", "PartnerCode": 408},
+    {"id": 278, "text": "Dem. Rep. of Germany (...1990)", "PartnerCode": 278},
+    {"id": 180, "text": "Dem. Rep. of the Congo", "PartnerCode": 180},
+    {"id": 866, "text": "Dem. Rep. of Vietnam (...1974)", "PartnerCode": 866},
+    {"id": 720, "text": "Dem. Yemen (...1990)", "PartnerCode": 720},
+    {"id": 208, "text": "Denmark", "PartnerCode": 208},
+    {"id": 262, "text": "Djibouti", "PartnerCode": 262},
+    {"id": 212, "text": "Dominica", "PartnerCode": 212},
+    {"id": 214, "text": "Dominican Rep.", "PartnerCode": 214},
+    {"id": 588, "text": "East and West Pakistan (...1971)", "PartnerCode": 588},
+    {"id": 221, "text": "Eastern Europe, nes", "PartnerCode": 221},
+    {"id": 218, "text": "Ecuador", "PartnerCode": 218},
+    {"id": 818, "text": "Egypt", "PartnerCode": 818},
+    {"id": 222, "text": "El Salvador", "PartnerCode": 222},
+    {"id": 226, "text": "Equatorial Guinea", "PartnerCode": 226},
+    {"id": 232, "text": "Eritrea", "PartnerCode": 232},
+    {"id": 233, "text": "Estonia", "PartnerCode": 233},
+    {"id": 748, "text": "Eswatini", "PartnerCode": 748},
+    {"id": 231, "text": "Ethiopia", "PartnerCode": 231},
+    {"id": 230, "text": "Ethiopia (...1992)", "PartnerCode": 230},
+    {"id": 697, "text": "Europe EFTA, nes", "PartnerCode": 697},
+    {"id": 492, "text": "Europe EU, nes", "PartnerCode": 492},
+    {"id": 234, "text": "Faroe Isds", "PartnerCode": 234},
+    {"id": 238, "text": "Falkland Isds (Malvinas)", "PartnerCode": 238},
+    {"id": 280, "text": "Fed. Rep. of Germany (...1990)", "PartnerCode": 280},
+    {"id": 242, "text": "Fiji", "PartnerCode": 242},
+    {"id": 246, "text": "Finland", "PartnerCode": 246},
+    {"id": 260, "text": "Fr. South Antarctic Terr.", "PartnerCode": 260},
+    {"id": 251, "text": "France", "PartnerCode": 251},
+    {"id": 838, "text": "Free Zones", "PartnerCode": 838},
+    {"id": 254, "text": "French Guiana (Overseas France)", "PartnerCode": 254},
+    {"id": 258, "text": "French Polynesia", "PartnerCode": 258},
+    {"id": 583, "text": "FS Micronesia", "PartnerCode": 583},
+    {"id": 266, "text": "Gabon", "PartnerCode": 266},
+    {"id": 270, "text": "Gambia", "PartnerCode": 270},
+    {"id": 268, "text": "Georgia", "PartnerCode": 268},
+    {"id": 276, "text": "Germany", "PartnerCode": 276},
+    {"id": 288, "text": "Ghana", "PartnerCode": 288},
+    {"id": 292, "text": "Gibraltar", "PartnerCode": 292},
+    {"id": 300, "text": "Greece", "PartnerCode": 300},
+    {"id": 304, "text": "Greenland", "PartnerCode": 304},
+    {"id": 308, "text": "Grenada", "PartnerCode": 308},
+    {"id": 312, "text": "Guadeloupe (Overseas France)", "PartnerCode": 312},
+    {"id": 316, "text": "Guam", "PartnerCode": 316},
+    {"id": 320, "text": "Guatemala", "PartnerCode": 320},
+    {"id": 831, "text": "Guernsey", "PartnerCode": 831},
+    {"id": 324, "text": "Guinea", "PartnerCode": 324},
+    {"id": 624, "text": "Guinea-Bissau", "PartnerCode": 624},
+    {"id": 328, "text": "Guyana", "PartnerCode": 328},
+    {"id": 332, "text": "Haiti", "PartnerCode": 332},
+    {"id": 334, "text": "Heard Island and McDonald Islands", "PartnerCode": 334},
+    {"id": 336, "text": "Holy See (Vatican City State)", "PartnerCode": 336},
+    {"id": 340, "text": "Honduras", "PartnerCode": 340},
+    {"id": 348, "text": "Hungary", "PartnerCode": 348},
+    {"id": 352, "text": "Iceland", "PartnerCode": 352},
+    {"id": 699, "text": "India", "PartnerCode": 699},
+    {"id": 356, "text": "India (...1974)", "PartnerCode": 356},
+    {"id": 360, "text": "Indonesia", "PartnerCode": 360},
+    {"id": 364, "text": "Iran", "PartnerCode": 364},
+    {"id": 368, "text": "Iraq", "PartnerCode": 368},
+    {"id": 372, "text": "Ireland", "PartnerCode": 372},
+    {"id": 833, "text": "Isle of Man ", "PartnerCode": 833},
+    {"id": 376, "text": "Israel", "PartnerCode": 376},
+    {"id": 380, "text": "Italy", "PartnerCode": 380},
+    {"id": 388, "text": "Jamaica", "PartnerCode": 388},
+    {"id": 392, "text": "Japan", "PartnerCode": 392},
+    {"id": 832, "text": "Jersey", "PartnerCode": 832},
+    {"id": 400, "text": "Jordan", "PartnerCode": 400},
+    {"id": 398, "text": "Kazakhstan", "PartnerCode": 398},
+    {"id": 404, "text": "Kenya", "PartnerCode": 404},
+    {"id": 296, "text": "Kiribati", "PartnerCode": 296},
+    {"id": 412, "text": "Kosovo", "PartnerCode": 412},
+    {"id": 414, "text": "Kuwait", "PartnerCode": 414},
+    {"id": 417, "text": "Kyrgyzstan", "PartnerCode": 417},
+    {"id": 473, "text": "LAIA, nes", "PartnerCode": 473},
+    {"id": 418, "text": "Lao People's Dem. Rep.", "PartnerCode": 418},
+    {"id": 428, "text": "Latvia", "PartnerCode": 428},
+    {"id": 422, "text": "Lebanon", "PartnerCode": 422},
+    {"id": 426, "text": "Lesotho", "PartnerCode": 426},
+    {"id": 430, "text": "Liberia", "PartnerCode": 430},
+    {"id": 434, "text": "Libya", "PartnerCode": 434},
+    {"id": 438, "text": "Liechtenstein ", "PartnerCode": 438},
+    {"id": 440, "text": "Lithuania", "PartnerCode": 440},
+    {"id": 442, "text": "Luxembourg", "PartnerCode": 442},
+    {"id": 450, "text": "Madagascar", "PartnerCode": 450},
+    {"id": 454, "text": "Malawi", "PartnerCode": 454},
+    {"id": 458, "text": "Malaysia", "PartnerCode": 458},
+    {"id": 462, "text": "Maldives", "PartnerCode": 462},
+    {"id": 466, "text": "Mali", "PartnerCode": 466},
+    {"id": 470, "text": "Malta", "PartnerCode": 470},
+    {"id": 584, "text": "Marshall Isds", "PartnerCode": 584},
+    {"id": 474, "text": "Martinique (Overseas France)", "PartnerCode": 474},
+    {"id": 478, "text": "Mauritania", "PartnerCode": 478},
+    {"id": 480, "text": "Mauritius", "PartnerCode": 480},
+    {"id": 175, "text": "Mayotte (Overseas France)", "PartnerCode": 175},
+    {"id": 250, "text": "Metropolitan France", "PartnerCode": 250},
+    {"id": 484, "text": "Mexico", "PartnerCode": 484},
+    {"id": 488, "text": "Midway Islands", "PartnerCode": 488},
+    {"id": 496, "text": "Mongolia", "PartnerCode": 496},
+    {"id": 499, "text": "Montenegro", "PartnerCode": 499},
+    {"id": 500, "text": "Montserrat", "PartnerCode": 500},
+    {"id": 504, "text": "Morocco", "PartnerCode": 504},
+    {"id": 508, "text": "Mozambique", "PartnerCode": 508},
+    {"id": 104, "text": "Myanmar", "PartnerCode": 104},
+    {"id": 580, "text": "N. Mariana Isds", "PartnerCode": 580},
+    {"id": 516, "text": "Namibia", "PartnerCode": 516},
+    {"id": 520, "text": "Nauru", "PartnerCode": 520},
+    {"id": 524, "text": "Nepal", "PartnerCode": 524},
+    {"id": 528, "text": "Netherlands", "PartnerCode": 528},
+    {"id": 530, "text": "Netherlands Antilles (...2010)", "PartnerCode": 530},
+    {"id": 532, "text": "Netherlands Antilles and Aruba (...1985)", "PartnerCode": 532},
+    {"id": 536, "text": "Neutral Zone", "PartnerCode": 536},
+    {"id": 540, "text": "New Caledonia", "PartnerCode": 540},
+    {"id": 554, "text": "New Zealand", "PartnerCode": 554},
+    {"id": 558, "text": "Nicaragua", "PartnerCode": 558},
+    {"id": 562, "text": "Niger", "PartnerCode": 562},
+    {"id": 566, "text": "Nigeria", "PartnerCode": 566},
+    {"id": 570, "text": "Niue", "PartnerCode": 570},
+    {"id": 574, "text": "Norfolk Isds", "PartnerCode": 574},
+    {"id": 637, "text": "North America and Central America, nes", "PartnerCode": 637},
+    {"id": 807, "text": "North Macedonia", "PartnerCode": 807},
+    {"id": 290, "text": "Northern Africa, nes", "PartnerCode": 290},
+    {"id": 579, "text": "Norway", "PartnerCode": 579},
+    {"id": 578, "text": "Norway, excluding Svalbard and Jan Mayen", "PartnerCode": 578},
+    {"id": 527, "text": "Oceania, nes", "PartnerCode": 527},
+    {"id": 512, "text": "Oman", "PartnerCode": 512},
+    {"id": 577, "text": "Other Africa, nes", "PartnerCode": 577},
+    {"id": 490, "text": "Other Asia, nes", "PartnerCode": 490},
+    {"id": 568, "text": "Other Europe, nes", "PartnerCode": 568},
+    {"id": 582, "text": "Pacific Isds (...1991)", "PartnerCode": 582},
+    {"id": 586, "text": "Pakistan", "PartnerCode": 586},
+    {"id": 585, "text": "Palau", "PartnerCode": 585},
+    {"id": 591, "text": "Panama", "PartnerCode": 591},
+    {"id": 590, "text": "Panama, excl.Canal Zone (...1977)", "PartnerCode": 590},
+    {"id": 592, "text": "Panama-Canal-Zone (...1977)", "PartnerCode": 592},
+    {"id": 598, "text": "Papua New Guinea", "PartnerCode": 598},
+    {"id": 600, "text": "Paraguay", "PartnerCode": 600},
+    {"id": 459, "text": "Peninsula Malaysia (...1963)", "PartnerCode": 459},
+    {"id": 604, "text": "Peru", "PartnerCode": 604},
+    {"id": 608, "text": "Philippines", "PartnerCode": 608},
+    {"id": 612, "text": "Pitcairn", "PartnerCode": 612},
+    {"id": 616, "text": "Poland", "PartnerCode": 616},
+    {"id": 620, "text": "Portugal", "PartnerCode": 620},
+    {"id": 630, "text": "Puerto Rico ", "PartnerCode": 630},
+    {"id": 634, "text": "Qatar", "PartnerCode": 634},
+    {"id": 410, "text": "Rep. of Korea", "PartnerCode": 410},
+    {"id": 498, "text": "Rep. of Moldova", "PartnerCode": 498},
+    {"id": 868, "text": "Rep. of Vietnam (...1974)", "PartnerCode": 868},
+    {"id": 636, "text": "Rest of America, nes", "PartnerCode": 636},
+    {"id": 638, "text": "Réunion (Overseas France)", "PartnerCode": 638},
+    {"id": 717, "text": "Rhodesia Nyas (...1964)", "PartnerCode": 717},
+    {"id": 642, "text": "Romania", "PartnerCode": 642},
+    {"id": 643, "text": "Russian Federation", "PartnerCode": 643},
+    {"id": 646, "text": "Rwanda", "PartnerCode": 646},
+    {"id": 647, "text": "Ryukyu Isd", "PartnerCode": 647},
+    {"id": 461, "text": "Sabah (...1963)", "PartnerCode": 461},
+    {"id": 652, "text": "Saint Barthélemy", "PartnerCode": 652},
+    {"id": 654, "text": "Saint Helena", "PartnerCode": 654},
+    {"id": 659, "text": "Saint Kitts and Nevis", "PartnerCode": 659},
+    {"id": 658, "text": "Saint Kitts, Nevis and Anguilla (...1980)", "PartnerCode": 658},
+    {"id": 662, "text": "Saint Lucia", "PartnerCode": 662},
+    {"id": 534, "text": "Saint Maarten", "PartnerCode": 534},
+    {"id": 663, "text": "Saint Martin (French part) ", "PartnerCode": 663},
+    {"id": 666, "text": "Saint Pierre and Miquelon", "PartnerCode": 666},
+    {"id": 670, "text": "Saint Vincent and the Grenadines", "PartnerCode": 670},
+    {"id": 882, "text": "Samoa", "PartnerCode": 882},
+    {"id": 674, "text": "San Marino", "PartnerCode": 674},
+    {"id": 678, "text": "Sao Tome and Principe", "PartnerCode": 678},
+    {"id": 457, "text": "Sarawak", "PartnerCode": 457},
+    {"id": 682, "text": "Saudi Arabia", "PartnerCode": 682},
+    {"id": 686, "text": "Senegal", "PartnerCode": 686},
+    {"id": 688, "text": "Serbia", "PartnerCode": 688},
+    {"id": 891, "text": "Serbia and Montenegro (...2005)", "PartnerCode": 891},
+    {"id": 690, "text": "Seychelles", "PartnerCode": 690},
+    {"id": 694, "text": "Sierra Leone", "PartnerCode": 694},
+    {"id": 698, "text": "Sikkim, Protectorate of India (...1974)", "PartnerCode": 698},
+    {"id": 702, "text": "Singapore", "PartnerCode": 702},
+    {"id": 703, "text": "Slovakia", "PartnerCode": 703},
+    {"id": 705, "text": "Slovenia", "PartnerCode": 705},
+    {"id": 90, "text": "Solomon Isds", "PartnerCode": 90},
+    {"id": 706, "text": "Somalia", "PartnerCode": 706},
+    {"id": 710, "text": "South Africa", "PartnerCode": 710},
+    {"id": 239, "text": "South Georgia and the South Sandwich Islands", "PartnerCode": 239},
+    {"id": 728, "text": "South Sudan", "PartnerCode": 728},
+    {"id": 711, "text": "Southern African Customs Union (...1999)", "PartnerCode": 711},
+    {"id": 724, "text": "Spain", "PartnerCode": 724},
+    {"id": 839, "text": "Special Categories", "PartnerCode": 839},
+    {"id": 144, "text": "Sri Lanka", "PartnerCode": 144},
+    {"id": 275, "text": "State of Palestine", "PartnerCode": 275},
+    {"id": 729, "text": "Sudan", "PartnerCode": 729},
+    {"id": 736, "text": "Sudan (...2011)", "PartnerCode": 736},
+    {"id": 740, "text": "Suriname", "PartnerCode": 740},
+    {"id": 744, "text": "Svalbard and Jan Mayen Islands ", "PartnerCode": 744},
+    {"id": 752, "text": "Sweden", "PartnerCode": 752},
+    {"id": 756, "text": "Switzerland ", "PartnerCode": 756},
+    {"id": 757, "text": "Switzerland", "PartnerCode": 757},
+    {"id": 760, "text": "Syria", "PartnerCode": 760},
+    {"id": 158, "text": "Taiwan, Province of China", "PartnerCode": 158},
+    {"id": 762, "text": "Tajikistan", "PartnerCode": 762},
+    {"id": 835, "text": "Tanganyika (...1964)", "PartnerCode": 835},
+    {"id": 764, "text": "Thailand", "PartnerCode": 764},
+    {"id": 626, "text": "Timor-Leste", "PartnerCode": 626},
+    {"id": 768, "text": "Togo", "PartnerCode": 768},
+    {"id": 772, "text": "Tokelau", "PartnerCode": 772},
+    {"id": 776, "text": "Tonga", "PartnerCode": 776},
+    {"id": 780, "text": "Trinidad and Tobago", "PartnerCode": 780},
+    {"id": 788, "text": "Tunisia", "PartnerCode": 788},
+    {"id": 792, "text": "Türkiye", "PartnerCode": 792},
+    {"id": 795, "text": "Turkmenistan", "PartnerCode": 795},
+    {"id": 796, "text": "Turks and Caicos Isds", "PartnerCode": 796},
+    {"id": 798, "text": "Tuvalu", "PartnerCode": 798},
+    {"id": 800, "text": "Uganda", "PartnerCode": 800},
+    {"id": 804, "text": "Ukraine", "PartnerCode": 804},
+    {"id": 784, "text": "United Arab Emirates", "PartnerCode": 784},
+    {"id": 826, "text": "United Kingdom", "PartnerCode": 826},
+    {"id": 834, "text": "United Rep. of Tanzania", "PartnerCode": 834},
+    {"id": 581, "text": "United States Minor Outlying Islands", "PartnerCode": 581},
+    {"id": 840, "text": "United States of America", "PartnerCode": 840},
+    {"id": 858, "text": "Uruguay", "PartnerCode": 858},
+    {"id": 849, "text": "US Misc. Pacific Isds", "PartnerCode": 849},
+    {"id": 850, "text": "US Virgin Isds (...1980)", "PartnerCode": 850},
+    {"id": 842, "text": "USA", "PartnerCode": 842},
+    {"id": 841, "text": "USA and Puerto Rico (...1980)", "PartnerCode": 841},
+    {"id": 810, "text": "USSR (...1990)", "PartnerCode": 810},
+    {"id": 860, "text": "Uzbekistan", "PartnerCode": 860},
+    {"id": 548, "text": "Vanuatu", "PartnerCode": 548},
+    {"id": 862, "text": "Venezuela", "PartnerCode": 862},
+    {"id": 704, "text": "Viet Nam", "PartnerCode": 704},
+    {"id": 872, "text": "Wake Island", "PartnerCode": 872},
+    {"id": 876, "text": "Wallis and Futuna Isds", "PartnerCode": 876},
+    {"id": 879, "text": "Western Asia, nes", "PartnerCode": 879},
+    {"id": 732, "text": "Western Sahara", "PartnerCode": 732},
+    {"id": 0, "text": "World", "PartnerCode": 0},
+    {"id": 887, "text": "Yemen", "PartnerCode": 887},
+    {"id": 890, "text": "Yugoslavia (...1991)", "PartnerCode": 890},
+    {"id": 894, "text": "Zambia", "PartnerCode": 894},
+    {"id": 836, "text": "Zanzibar and Pemba Isd (...1964)", "PartnerCode": 836},
+    {"id": 716, "text": "Zimbabwe", "PartnerCode": 716}
+  ];
+
+  const reportersData = [
+    {"id": 4, "text": "Afghanistan", "reporterCode": 4},
+    {"id": 8, "text": "Albania", "reporterCode": 8},
+    {"id": 12, "text": "Algeria", "reporterCode": 12},
+    {"id": 20, "text": "Andorra", "reporterCode": 20},
+    {"id": 24, "text": "Angola", "reporterCode": 24},
+    {"id": 660, "text": "Anguilla", "reporterCode": 660},
+    {"id": 28, "text": "Antigua and Barbuda", "reporterCode": 28},
+    {"id": 886, "text": "Arab Rep. of Yemen (...1990)", "reporterCode": 886},
+    {"id": 32, "text": "Argentina", "reporterCode": 32},
+    {"id": 51, "text": "Armenia", "reporterCode": 51},
+    {"id": 533, "text": "Aruba", "reporterCode": 533},
+    {"id": 975, "text": "ASEAN", "reporterCode": 975},
+    {"id": 36, "text": "Australia", "reporterCode": 36},
+    {"id": 40, "text": "Austria", "reporterCode": 40},
+    {"id": 31, "text": "Azerbaijan", "reporterCode": 31},
+    {"id": 44, "text": "Bahamas", "reporterCode": 44},
+    {"id": 48, "text": "Bahrain", "reporterCode": 48},
+    {"id": 50, "text": "Bangladesh", "reporterCode": 50},
+    {"id": 52, "text": "Barbados", "reporterCode": 52},
+    {"id": 112, "text": "Belarus", "reporterCode": 112},
+    {"id": 56, "text": "Belgium", "reporterCode": 56},
+    {"id": 58, "text": "Belgium-Luxembourg (...1998)", "reporterCode": 58},
+    {"id": 84, "text": "Belize", "reporterCode": 84},
+    {"id": 204, "text": "Benin", "reporterCode": 204},
+    {"id": 60, "text": "Bermuda", "reporterCode": 60},
+    {"id": 64, "text": "Bhutan", "reporterCode": 64},
+    {"id": 68, "text": "Bolivia (Plurinational State of)", "reporterCode": 68},
+    {"id": 535, "text": "Bonaire", "reporterCode": 535},
+    {"id": 70, "text": "Bosnia Herzegovina", "reporterCode": 70},
+    {"id": 72, "text": "Botswana", "reporterCode": 72},
+    {"id": 92, "text": "Br. Virgin Isds", "reporterCode": 92},
+    {"id": 76, "text": "Brazil", "reporterCode": 76},
+    {"id": 96, "text": "Brunei Darussalam", "reporterCode": 96},
+    {"id": 100, "text": "Bulgaria", "reporterCode": 100},
+    {"id": 854, "text": "Burkina Faso", "reporterCode": 854},
+    {"id": 108, "text": "Burundi", "reporterCode": 108},
+    {"id": 132, "text": "Cabo Verde", "reporterCode": 132},
+    {"id": 116, "text": "Cambodia", "reporterCode": 116},
+    {"id": 120, "text": "Cameroon", "reporterCode": 120},
+    {"id": 124, "text": "Canada", "reporterCode": 124},
+    {"id": 136, "text": "Cayman Isds", "reporterCode": 136},
+    {"id": 140, "text": "Central African Rep.", "reporterCode": 140},
+    {"id": 148, "text": "Chad", "reporterCode": 148},
+    {"id": 152, "text": "Chile", "reporterCode": 152},
+    {"id": 156, "text": "China", "reporterCode": 156},
+    {"id": 344, "text": "China, Hong Kong SAR", "reporterCode": 344},
+    {"id": 446, "text": "China, Macao SAR", "reporterCode": 446},
+    {"id": 170, "text": "Colombia", "reporterCode": 170},
+    {"id": 174, "text": "Comoros", "reporterCode": 174},
+    {"id": 178, "text": "Congo", "reporterCode": 178},
+    {"id": 184, "text": "Cook Isds", "reporterCode": 184},
+    {"id": 188, "text": "Costa Rica", "reporterCode": 188},
+    {"id": 384, "text": "Côte d'Ivoire", "reporterCode": 384},
+    {"id": 191, "text": "Croatia", "reporterCode": 191},
+    {"id": 192, "text": "Cuba", "reporterCode": 192},
+    {"id": 531, "text": "Curaçao", "reporterCode": 531},
+    {"id": 196, "text": "Cyprus", "reporterCode": 196},
+    {"id": 203, "text": "Czechia", "reporterCode": 203},
+    {"id": 200, "text": "Czechoslovakia (...1992)", "reporterCode": 200},
+    {"id": 408, "text": "Dem. People's Rep. of Korea", "reporterCode": 408},
+    {"id": 278, "text": "Dem. Rep. of Germany (...1990)", "reporterCode": 278},
+    {"id": 180, "text": "Dem. Rep. of the Congo", "reporterCode": 180},
+    {"id": 866, "text": "Dem. Rep. of Vietnam (...1974)", "reporterCode": 866},
+    {"id": 720, "text": "Dem. Yemen (...1990)", "reporterCode": 720},
+    {"id": 208, "text": "Denmark", "reporterCode": 208},
+    {"id": 262, "text": "Djibouti", "reporterCode": 262},
+    {"id": 212, "text": "Dominica", "reporterCode": 212},
+    {"id": 214, "text": "Dominican Rep.", "reporterCode": 214},
+    {"id": 588, "text": "East and West Pakistan (...1971)", "reporterCode": 588},
+    {"id": 218, "text": "Ecuador", "reporterCode": 218},
+    {"id": 818, "text": "Egypt", "reporterCode": 818},
+    {"id": 222, "text": "El Salvador", "reporterCode": 222},
+    {"id": 226, "text": "Equatorial Guinea", "reporterCode": 226},
+    {"id": 232, "text": "Eritrea", "reporterCode": 232},
+    {"id": 233, "text": "Estonia", "reporterCode": 233},
+    {"id": 748, "text": "Eswatini", "reporterCode": 748},
+    {"id": 231, "text": "Ethiopia", "reporterCode": 231},
+    {"id": 230, "text": "Ethiopia (...1992)", "reporterCode": 230},
+    {"id": 97, "text": "European Union", "reporterCode": 97},
+    {"id": 234, "text": "Faroe Isds", "reporterCode": 234},
+    {"id": 280, "text": "Fed. Rep. of Germany (...1990)", "reporterCode": 280},
+    {"id": 242, "text": "Fiji", "reporterCode": 242},
+    {"id": 246, "text": "Finland", "reporterCode": 246},
+    {"id": 251, "text": "France", "reporterCode": 251},
+    {"id": 254, "text": "French Guiana (Overseas France)", "reporterCode": 254},
+    {"id": 258, "text": "French Polynesia", "reporterCode": 258},
+    {"id": 583, "text": "FS Micronesia", "reporterCode": 583},
+    {"id": 266, "text": "Gabon", "reporterCode": 266},
+    {"id": 270, "text": "Gambia", "reporterCode": 270},
+    {"id": 268, "text": "Georgia", "reporterCode": 268},
+    {"id": 276, "text": "Germany", "reporterCode": 276},
+    {"id": 288, "text": "Ghana", "reporterCode": 288},
+    {"id": 292, "text": "Gibraltar", "reporterCode": 292},
+    {"id": 300, "text": "Greece", "reporterCode": 300},
+    {"id": 304, "text": "Greenland", "reporterCode": 304},
+    {"id": 308, "text": "Grenada", "reporterCode": 308},
+    {"id": 312, "text": "Guadeloupe (Overseas France)", "reporterCode": 312},
+    {"id": 320, "text": "Guatemala", "reporterCode": 320},
+    {"id": 324, "text": "Guinea", "reporterCode": 324},
+    {"id": 624, "text": "Guinea-Bissau", "reporterCode": 624},
+    {"id": 328, "text": "Guyana", "reporterCode": 328},
+    {"id": 332, "text": "Haiti", "reporterCode": 332},
+    {"id": 336, "text": "Holy See (Vatican City State)", "reporterCode": 336},
+    {"id": 340, "text": "Honduras", "reporterCode": 340},
+    {"id": 348, "text": "Hungary", "reporterCode": 348},
+    {"id": 352, "text": "Iceland", "reporterCode": 352},
+    {"id": 699, "text": "India", "reporterCode": 699},
+    {"id": 356, "text": "India (...1974)", "reporterCode": 356},
+    {"id": 360, "text": "Indonesia", "reporterCode": 360},
+    {"id": 364, "text": "Iran", "reporterCode": 364},
+    {"id": 368, "text": "Iraq", "reporterCode": 368},
+    {"id": 372, "text": "Ireland", "reporterCode": 372},
+    {"id": 376, "text": "Israel", "reporterCode": 376},
+    {"id": 380, "text": "Italy", "reporterCode": 380},
+    {"id": 388, "text": "Jamaica", "reporterCode": 388},
+    {"id": 392, "text": "Japan", "reporterCode": 392},
+    {"id": 400, "text": "Jordan", "reporterCode": 400},
+    {"id": 398, "text": "Kazakhstan", "reporterCode": 398},
+    {"id": 404, "text": "Kenya", "reporterCode": 404},
+    {"id": 296, "text": "Kiribati", "reporterCode": 296},
+    {"id": 414, "text": "Kuwait", "reporterCode": 414},
+    {"id": 417, "text": "Kyrgyzstan", "reporterCode": 417},
+    {"id": 418, "text": "Lao People's Dem. Rep.", "reporterCode": 418},
+    {"id": 428, "text": "Latvia", "reporterCode": 428},
+    {"id": 422, "text": "Lebanon", "reporterCode": 422},
+    {"id": 426, "text": "Lesotho", "reporterCode": 426},
+    {"id": 430, "text": "Liberia", "reporterCode": 430},
+    {"id": 434, "text": "Libya", "reporterCode": 434},
+    {"id": 440, "text": "Lithuania", "reporterCode": 440},
+    {"id": 442, "text": "Luxembourg", "reporterCode": 442},
+    {"id": 450, "text": "Madagascar", "reporterCode": 450},
+    {"id": 454, "text": "Malawi", "reporterCode": 454},
+    {"id": 458, "text": "Malaysia", "reporterCode": 458},
+    {"id": 462, "text": "Maldives", "reporterCode": 462},
+    {"id": 466, "text": "Mali", "reporterCode": 466},
+    {"id": 470, "text": "Malta", "reporterCode": 470},
+    {"id": 584, "text": "Marshall Isds", "reporterCode": 584},
+    {"id": 474, "text": "Martinique (Overseas France)", "reporterCode": 474},
+    {"id": 478, "text": "Mauritania", "reporterCode": 478},
+    {"id": 480, "text": "Mauritius", "reporterCode": 480},
+    {"id": 175, "text": "Mayotte (Overseas France)", "reporterCode": 175},
+    {"id": 484, "text": "Mexico", "reporterCode": 484},
+    {"id": 496, "text": "Mongolia", "reporterCode": 496},
+    {"id": 499, "text": "Montenegro", "reporterCode": 499},
+    {"id": 500, "text": "Montserrat", "reporterCode": 500},
+    {"id": 504, "text": "Morocco", "reporterCode": 504},
+    {"id": 508, "text": "Mozambique", "reporterCode": 508},
+    {"id": 104, "text": "Myanmar", "reporterCode": 104},
+    {"id": 580, "text": "N. Mariana Isds", "reporterCode": 580},
+    {"id": 516, "text": "Namibia", "reporterCode": 516},
+    {"id": 520, "text": "Nauru", "reporterCode": 520},
+    {"id": 524, "text": "Nepal", "reporterCode": 524},
+    {"id": 528, "text": "Netherlands", "reporterCode": 528},
+    {"id": 530, "text": "Netherlands Antilles (...2010)", "reporterCode": 530},
+    {"id": 532, "text": "Netherlands Antilles and Aruba (...1985)", "reporterCode": 532},
+    {"id": 540, "text": "New Caledonia", "reporterCode": 540},
+    {"id": 554, "text": "New Zealand", "reporterCode": 554},
+    {"id": 558, "text": "Nicaragua", "reporterCode": 558},
+    {"id": 562, "text": "Niger", "reporterCode": 562},
+    {"id": 566, "text": "Nigeria", "reporterCode": 566},
+    {"id": 570, "text": "Niue", "reporterCode": 570},
+    {"id": 807, "text": "North Macedonia", "reporterCode": 807},
+    {"id": 579, "text": "Norway", "reporterCode": 579},
+    {"id": 512, "text": "Oman", "reporterCode": 512},
+    {"id": 490, "text": "Other Asia, nes", "reporterCode": 490},
+    {"id": 582, "text": "Pacific Isds (...1991)", "reporterCode": 582},
+    {"id": 586, "text": "Pakistan", "reporterCode": 586},
+    {"id": 585, "text": "Palau", "reporterCode": 585},
+    {"id": 591, "text": "Panama", "reporterCode": 591},
+    {"id": 590, "text": "Panama, excl.Canal Zone (...1977)", "reporterCode": 590},
+    {"id": 592, "text": "Panama-Canal-Zone (...1977)", "reporterCode": 592},
+    {"id": 598, "text": "Papua New Guinea", "reporterCode": 598},
+    {"id": 600, "text": "Paraguay", "reporterCode": 600},
+    {"id": 459, "text": "Peninsula Malaysia (...1963)", "reporterCode": 459},
+    {"id": 604, "text": "Peru", "reporterCode": 604},
+    {"id": 608, "text": "Philippines", "reporterCode": 608},
+    {"id": 616, "text": "Poland", "reporterCode": 616},
+    {"id": 620, "text": "Portugal", "reporterCode": 620},
+    {"id": 634, "text": "Qatar", "reporterCode": 634},
+    {"id": 410, "text": "Rep. of Korea", "reporterCode": 410},
+    {"id": 498, "text": "Rep. of Moldova", "reporterCode": 498},
+    {"id": 868, "text": "Rep. of Vietnam (...1974)", "reporterCode": 868},
+    {"id": 638, "text": "Réunion (Overseas France)", "reporterCode": 638},
+    {"id": 717, "text": "Rhodesia Nyas (...1964)", "reporterCode": 717},
+    {"id": 642, "text": "Romania", "reporterCode": 642},
+    {"id": 643, "text": "Russian Federation", "reporterCode": 643},
+    {"id": 646, "text": "Rwanda", "reporterCode": 646},
+    {"id": 461, "text": "Sabah (...1963)", "reporterCode": 461},
+    {"id": 652, "text": "Saint Barthélemy", "reporterCode": 652},
+    {"id": 654, "text": "Saint Helena", "reporterCode": 654},
+    {"id": 659, "text": "Saint Kitts and Nevis", "reporterCode": 659},
+    {"id": 658, "text": "Saint Kitts, Nevis and Anguilla (...1980)", "reporterCode": 658},
+    {"id": 662, "text": "Saint Lucia", "reporterCode": 662},
+    {"id": 534, "text": "Saint Maarten", "reporterCode": 534},
+    {"id": 666, "text": "Saint Pierre and Miquelon", "reporterCode": 666},
+    {"id": 670, "text": "Saint Vincent and the Grenadines", "reporterCode": 670},
+    {"id": 882, "text": "Samoa", "reporterCode": 882},
+    {"id": 674, "text": "San Marino", "reporterCode": 674},
+    {"id": 678, "text": "Sao Tome and Principe", "reporterCode": 678},
+    {"id": 682, "text": "Saudi Arabia", "reporterCode": 682},
+    {"id": 686, "text": "Senegal", "reporterCode": 686},
+    {"id": 688, "text": "Serbia", "reporterCode": 688},
+    {"id": 891, "text": "Serbia and Montenegro (...2005)", "reporterCode": 891},
+    {"id": 690, "text": "Seychelles", "reporterCode": 690},
+    {"id": 694, "text": "Sierra Leone", "reporterCode": 694},
+    {"id": 702, "text": "Singapore", "reporterCode": 702},
+    {"id": 703, "text": "Slovakia", "reporterCode": 703},
+    {"id": 705, "text": "Slovenia", "reporterCode": 705},
+    {"id": 90, "text": "Solomon Isds", "reporterCode": 90},
+    {"id": 706, "text": "Somalia", "reporterCode": 706},
+    {"id": 710, "text": "South Africa", "reporterCode": 710},
+    {"id": 728, "text": "South Sudan", "reporterCode": 728},
+    {"id": 711, "text": "Southern African Customs Union (...1999)", "reporterCode": 711},
+    {"id": 724, "text": "Spain", "reporterCode": 724},
+    {"id": 144, "text": "Sri Lanka", "reporterCode": 144},
+    {"id": 275, "text": "State of Palestine", "reporterCode": 275},
+    {"id": 729, "text": "Sudan", "reporterCode": 729},
+    {"id": 736, "text": "Sudan (...2011)", "reporterCode": 736},
+    {"id": 740, "text": "Suriname", "reporterCode": 740},
+    {"id": 752, "text": "Sweden", "reporterCode": 752},
+    {"id": 757, "text": "Switzerland", "reporterCode": 757},
+    {"id": 760, "text": "Syria", "reporterCode": 760},
+    {"id": 762, "text": "Tajikistan", "reporterCode": 762},
+    {"id": 835, "text": "Tanganyika (...1964)", "reporterCode": 835},
+    {"id": 764, "text": "Thailand", "reporterCode": 764},
+    {"id": 626, "text": "Timor-Leste", "reporterCode": 626},
+    {"id": 768, "text": "Togo", "reporterCode": 768},
+    {"id": 772, "text": "Tokelau", "reporterCode": 772},
+    {"id": 776, "text": "Tonga", "reporterCode": 776},
+    {"id": 780, "text": "Trinidad and Tobago", "reporterCode": 780},
+    {"id": 788, "text": "Tunisia", "reporterCode": 788},
+    {"id": 792, "text": "Türkiye", "reporterCode": 792},
+    {"id": 795, "text": "Turkmenistan", "reporterCode": 795},
+    {"id": 796, "text": "Turks and Caicos Isds", "reporterCode": 796},
+    {"id": 798, "text": "Tuvalu", "reporterCode": 798},
+    {"id": 800, "text": "Uganda", "reporterCode": 800},
+    {"id": 804, "text": "Ukraine", "reporterCode": 804},
+    {"id": 784, "text": "United Arab Emirates", "reporterCode": 784},
+    {"id": 826, "text": "United Kingdom", "reporterCode": 826},
+    {"id": 834, "text": "United Rep. of Tanzania", "reporterCode": 834},
+    {"id": 858, "text": "Uruguay", "reporterCode": 858},
+    {"id": 850, "text": "US Virgin Isds (...1980)", "reporterCode": 850},
+    {"id": 842, "text": "USA", "reporterCode": 842},
+    {"id": 841, "text": "USA and Puerto Rico (...1980)", "reporterCode": 841},
+    {"id": 810, "text": "USSR (...1990)", "reporterCode": 810},
+    {"id": 860, "text": "Uzbekistan", "reporterCode": 860},
+    {"id": 548, "text": "Vanuatu", "reporterCode": 548},
+    {"id": 862, "text": "Venezuela", "reporterCode": 862},
+    {"id": 704, "text": "Viet Nam", "reporterCode": 704},
+    {"id": 876, "text": "Wallis and Futuna Isds", "reporterCode": 876},
+    {"id": 887, "text": "Yemen", "reporterCode": 887},
+    {"id": 890, "text": "Yugoslavia (...1991)", "reporterCode": 890},
+    {"id": 894, "text": "Zambia", "reporterCode": 894},
+    {"id": 836, "text": "Zanzibar and Pemba Isd (...1964)", "reporterCode": 836},
+    {"id": 716, "text": "Zimbabwe", "reporterCode": 716}
+  ];
+
+  const frequenciesData = [
+    {"id": "A", "text": "Annual"},
+    {"id": "Q", "text": "Quarterly"},
+    {"id": "M", "text": "Monthly"}
+  ];
+
+  // Preenchimento dinâmico das opções nos elementos <select>
+  function populateSelectOptions() {
+    // 1. Frequência
+    const freqSelect = document.getElementById('freqCode');
+    frequenciesData.forEach(item => {
+      const opt = document.createElement('option');
+      opt.value = item.id;
+      opt.textContent = item.text;
+      freqSelect.appendChild(opt);
+    });
+
+    // 2. Reporters
+    const reporterSelect = document.getElementById('reporterCode');
+    reportersData.forEach(item => {
+      const opt = document.createElement('option');
+      opt.value = item.reporterCode;
+      opt.textContent = `${item.text} (${item.reporterCode})`;
+      reporterSelect.appendChild(opt);
+    });
+
+    // 3. Partners (Multi) e 2nd Partner (Single)
+    const partnerSelect = document.getElementById('partnerCode');
+    const partner2Select = document.getElementById('partner2Code');
+
+    partnersData.forEach(item => {
+      // Option para Partner Multi
+      const opt1 = document.createElement('option');
+      opt1.value = item.PartnerCode;
+      opt1.textContent = `${item.text} (${item.PartnerCode})`;
+      partnerSelect.appendChild(opt1);
+
+      // Option para 2nd Partner
+      const opt2 = document.createElement('option');
+      opt2.value = item.PartnerCode;
+      opt2.textContent = `${item.text} (${item.PartnerCode})`;
+      partner2Select.appendChild(opt2);
+    });
+  }
+
+  // Executa o preenchimento ao carregar
+  populateSelectOptions();
+
+  // Setup de alternância de botões pílula (Type/Classifications)
+  function setupPillGroup(groupId, hiddenInputId) {
+    const container = document.getElementById(groupId);
+    const hiddenInput = document.getElementById(hiddenInputId);
+    const buttons = container.querySelectorAll('.btn-group-btn');
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        hiddenInput.value = btn.getAttribute('data-value');
+      });
+    });
+  }
+
+  setupPillGroup('group-typeCode', 'typeCode');
+  setupPillGroup('group-clCode', 'clCode');
+
+  // Auxiliar para obter valores de selects múltiplos concatenados por vírgula
+  const getSelectedValuesCSV = (selectId) => {
+    const select = document.getElementById(selectId);
+    if (!select) return '';
+    const selected = Array.from(select.selectedOptions).map(opt => opt.value).filter(val => val !== '');
+    return selected.join(',');
+  };
+
+  // Auxiliar para limpar inputs normais
+  const getCleanInputValue = (id) => {
+    const el = document.getElementById(id);
+    return el ? el.value.replace(/\s+/g, '') : '';
+  };
+
+  // Botão de Reset
+  document.getElementById('btnReset').addEventListener('click', () => {
+    document.getElementById('comtradeForm').reset();
+    document.getElementById('generatedUrl').textContent = 'Nenhuma requisição enviada ainda.';
+    document.getElementById('output').textContent = 'Clique em "Preview / Consultar" para executar a chamada na API...';
+    document.getElementById('status').textContent = '';
+  });
+
+  // Manipulação de Submit / Chamada API
+  document.getElementById('comtradeForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const apiKey = document.getElementById('apiKey').value.trim();
+    const typeCode = document.getElementById('typeCode').value;
+    const freqCode = document.getElementById('freqCode').value;
+    const clCode = document.getElementById('clCode').value;
+
+    const reporterCode = getSelectedValuesCSV('reporterCode');
+    const partnerCode = getSelectedValuesCSV('partnerCode');
+    const partner2Code = document.getElementById('partner2Code').value;
+    
+    const period = getCleanInputValue('period');
+    const cmdCode = getCleanInputValue('cmdCode');
+    const flowCode = getCleanInputValue('flowCode');
+    const customsCode = getCleanInputValue('customsCode');
+    const motCode = getCleanInputValue('motCode');
+    const aggregateBy = getCleanInputValue('aggregateBy');
+    const breakdownMode = getCleanInputValue('breakdownMode');
+    const includeDesc = document.getElementById('includeDesc').checked;
+
+    const outputElement = document.getElementById('output');
+    const statusElement = document.getElementById('status');
+    const urlDisplay = document.getElementById('generatedUrl');
+
+    // Construção do Endpoint
+    let url = `https://comtradeapi.un.org/data/v1/get/${typeCode}/${freqCode}/${clCode}`;
+
+    const params = new URLSearchParams();
+    if (reporterCode) params.append('reporterCode', reporterCode);
+    if (period) params.append('period', period);
+    if (partnerCode) params.append('partnerCode', partnerCode);
+    if (partner2Code) params.append('partner2Code', partner2Code);
+    if (cmdCode) params.append('cmdCode', cmdCode);
+    if (flowCode) params.append('flowCode', flowCode);
+    if (customsCode) params.append('customsCode', customsCode);
+    if (motCode) params.append('motCode', motCode);
+    if (aggregateBy) params.append('aggregateBy', aggregateBy);
+    if (breakdownMode) params.append('breakdownMode', breakdownMode);
+    if (includeDesc) params.append('includeDesc', 'true');
+
+    if (params.toString()) {
+      url += `?${params.toString()}`;
+    }
+
+    urlDisplay.textContent = url;
+    statusElement.textContent = 'Buscando dados na API...';
+    statusElement.style.color = '#38bdf8';
+    outputElement.textContent = 'Aguardando resposta...';
+
+    try {
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Ocp-Apim-Subscription-Key': apiKey,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`HTTP Error ${response.status}: ${response.statusText}\n\nDetalhes:\n${errorText}`);
+      }
+
+      const data = await response.json();
+      statusElement.textContent = 'Sucesso (200 OK)';
+      statusElement.style.color = '#3fb950';
+      outputElement.textContent = JSON.stringify(data, null, 2);
+
+    } catch (error) {
+      statusElement.textContent = 'Erro de Conexão / Requisição!';
+      statusElement.style.color = '#f85149';
+      
+      if (error.message.includes('Failed to fetch')) {
+        outputElement.textContent = 
+          `Erro: Failed to fetch\n\n` +
+          `Possíveis causas:\n` +
+          `1. Bloqueio de CORS: O navegador bloqueou a chamada. Execute este HTML via servidor local (ex: Live Server / http://localhost).\n` +
+          `2. Chave de API inválida ou sem permissão para estes filtros.`;
+      } else {
+        outputElement.textContent = error.message;
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
